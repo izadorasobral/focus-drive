@@ -1,0 +1,135 @@
+# FOCUS Driver — Dicionário de Dados v1.0
+
+Este documento apresenta o dicionário oficial das colunas do padrão **FOCUS v1.0**, organizado para uso prático em engenharia de dados, FinOps, dashboards e reconciliação de custos.
+
+---
+
+## Legenda de Nível
+
+🔴 **Mandatory** — obrigatório  
+🟡 **Conditional** — obrigatório se aplicável  
+🟢 **Optional** — recomendado, mas não bloqueante  
+
+---
+
+# 1. Charge & Billing (Cobrança)
+
+| Campo (Column ID) | Nível | Exemplo de Valor | Uso Prático |
+|-------------------|------|----------------|-------------|
+| ChargeCategory | 🔴 | Usage, Tax, Correction | Identifica a natureza da linha; evita somar correções com uso real. |
+| ChargeClass | 🔴 | Total, Correction | Filtra linhas finais para evitar duplicação. |
+| ChargeDescription | 🔴 | Compute Hours t3.micro | Auditoria manual linha a linha. |
+| ChargeFrequency | 🟢 | UsageBased, OneTime | Distingue cobranças recorrentes de únicas. |
+| ChargePeriodStart | 🔴 | 2025-06-01T10:00Z | Início do período de uso. |
+| ChargePeriodEnd | 🔴 | 2025-06-01T11:00Z | Fim do período de uso. |
+| BillingPeriodStart | 🔴 | 2025-06-01T00:00Z | Agrupamento por ciclo de faturamento. |
+| BillingPeriodEnd | 🔴 | 2025-06-30T23:59Z | Encerramento oficial da fatura. |
+| InvoiceIssuerName | 🟢 | AWS Inc. | Entidade legal emissora. |
+
+---
+
+# 2. Account & Provider
+
+| Campo | Nível | Exemplo | Uso Prático |
+|------|------|---------|-------------|
+| ProviderName | 🔴 | AWS, Azure | Filtro principal multi-cloud. |
+| PublisherName | 🔴 | Microsoft, Datadog | Separa marketplace de serviços nativos. |
+| BillingAccountId | 🔴 | 123456789012 | Identificador financeiro da conta. |
+| BillingAccountName | 🔴 | Conta Mestre | Nome legível para reconciliação. |
+| SubAccountId | 🟡 | 987654321 | Alocação por projeto/time. |
+| SubAccountName | 🟢 | Projeto Alpha | Nome amigável do agrupamento. |
+
+---
+
+# 3. Cost (Custos)
+
+| Campo | Nível | Exemplo | Uso Prático |
+|------|------|---------|-------------|
+| BilledCost | 🔴 | 67.95 | Valor faturado real. |
+| EffectiveCost | 🔴 | 64.20 | Custo econômico após amortizações. |
+| ContractedCost | 🔴 | 67.50 | Valor com desconto contratual. |
+| ListCost | 🟢 | 75.00 | Preço público para cálculo de economia. |
+| BillingCurrency | 🔴 | USD, BRL | Moeda oficial da cobrança. |
+| PricingCategory | 🟡 | OnDemand, Commitment | Modelo de precificação. |
+| ListUnitPrice | 🟢 | 0.50 | Preço unitário público. |
+| ContractedUnitPrice | 🟢 | 0.45 | Preço unitário negociado. |
+
+---
+
+# 4. Resource & Service
+
+| Campo | Nível | Exemplo | Uso Prático |
+|------|------|---------|-------------|
+| RegionId | 🟡 | us-east-1 | Análise geográfica de custo. |
+| AvailabilityZone | 🟡 | us-east-1a | Análise de redundância/tráfego. |
+| ResourceId | 🟡 | i-0abc123 | Identificação granular do recurso. |
+| ResourceName | 🟢 | prod-db-01 | Nome amigável do recurso. |
+| ResourceType | 🟡 | VirtualMachine | Agrupamento técnico. |
+| ServiceCategory | 🔴 | Compute, Storage | Visão executiva macro. |
+| ServiceName | 🔴 | AmazonEC2 | Serviço específico gerador de custo. |
+
+---
+
+# 5. SKU & Usage
+
+| Campo | Nível | Exemplo | Uso Prático |
+|------|------|---------|-------------|
+| SkuId | 🟡 | DZH218-0043 | Cruzamento com catálogo de preços. |
+| SkuPriceId | 🟢 | PRICE-123 | Tabela de preço aplicada. |
+| ConsumedQuantity | 🟡 | 3600 | Volume físico consumido. |
+| ConsumedUnit | 🟡 | Seconds, GB | Unidade de consumo. |
+| PricingQuantity | 🔴 | 1 | Quantidade tarifada. |
+| PricingUnit | 🔴 | Hour, Request | Unidade de cobrança. |
+
+---
+
+# 6. Commitment Discount
+
+| Campo | Nível | Exemplo | Uso Prático |
+|------|------|---------|-------------|
+| CommitmentDiscountId | 🟡 | ri-54321 | Identifica desconto aplicado. |
+| CommitmentDiscountStatus | 🟡 | Active | Controle de ciclo do desconto. |
+| CommitmentDiscountType | 🟡 | Usage, Spend | Modelo do desconto. |
+| CommitmentDiscountCategory | 🟡 | Reservation | Classificação macro. |
+| CommitmentDiscountName | 🟡 | EC2 Savings Plan | Nome amigável do compromisso. |
+
+---
+
+# 7. Metadata
+
+| Campo | Nível | Exemplo | Uso Prático |
+|------|------|---------|-------------|
+| Tags | 🟢 | {"Env":"Prod"} | Base primária de alocação de custo. |
+| x_* | 🟢 | x_CostCenter | Campos customizados de negócio. |
+
+---
+
+# Regras Técnicas — FOCUS v1.0
+
+| Regra | Padrão |
+|------|--------|
+| Nome de coluna | PascalCase |
+| Datas | ISO 8601 UTC |
+| Valores nulos | NULL real |
+| Moeda | ISO currency (USD, BRL…) |
+| Unidades | Padronizadas (GB, Hours…) |
+| JSON | Estrutura válida |
+
+---
+
+## Observação Importante
+
+Um dataset FOCUS v1.0:
+
+- **deve conter todos os campos Mandatory**
+- incluir Conditional quando aplicável
+- Optional são enriquecimento
+
+Isso garante compliance e interoperabilidade.
+
+
+
+---
+
+**FOCUS Driver — do entendimento à prática**
+
